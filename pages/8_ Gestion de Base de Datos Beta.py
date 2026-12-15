@@ -43,6 +43,7 @@ require_login()
 require_access("gestion_unidades")
 current_user = st.session_state["user"]
 is_admin = current_user.get("role") == "admin"
+can_manage_lista_correo = current_user.get("role") in ("admin", "manager")
 
 # FORCE RESET EVERY TIME PAGE LOADS
 if st.session_state.get("_reset_gestion_page", True):
@@ -98,6 +99,24 @@ if is_admin:
         "📧 Lista Correo Viáticos",
         "👤 Administración de Usuarios",
         "📋 Audit",
+    ])
+
+elif can_manage_lista_correo:
+
+    (
+        tab_unidades,
+        tab_refacciones,
+        tab_proveedores,
+        tab_tc,
+        tab_directorio,
+        tab_lista_correo,
+    ) = st.tabs([
+        "Descarga de datos de Unidades",
+        "Refacciones",
+        "Proveedores IVA",
+        "TC Mensual",
+        "Directorio Auxilio Carretero",
+        "📧 Lista Correo Viáticos",
     ])
 
 else:
@@ -274,11 +293,11 @@ df_proveedores = load_table("proveedores_iva")
 df_tc = load_table("tc_mensual")
 df_directorio = load_table("directorio_auxilio_carretero")
 df_directorio_911 = load_table("directorio_auxilio_carretero_911")
-df_lista_correo = load_table("lista_correo_viaticos") if is_admin else pd.DataFrame()
+df_lista_correo = load_table("lista_correo_viaticos") if can_manage_lista_correo else pd.DataFrame()
 
 # Normalize the email-routing table to the canonical schema used by this editor.
 # Canonical columns: id, name, email, empresa.
-if is_admin:
+if can_manage_lista_correo:
     if not df_lista_correo.empty:
         df_lista_correo.columns = [
             str(c).strip().lower().replace(" ", "_")
@@ -2741,7 +2760,7 @@ with tab_directorio:
 # LISTA CORREO VIÁTICOS
 # ==========================================
 
-if is_admin:
+if can_manage_lista_correo:
 
     with tab_lista_correo:
 
