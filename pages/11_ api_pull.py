@@ -10,6 +10,7 @@ from auth import require_login, require_access
 import streamlit.components.v1 as components
 from datetime import datetime
 from pages.css import load_css
+from wialon_dates import FLEET_TIMES, fleet_dashboard
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 # =================================
@@ -4487,12 +4488,16 @@ with tab_wialon:
                         }
                     )
 
-                dashboard_df = pd.DataFrame(
-                    dashboard_rows
-                )
+                dashboard_df = fleet_dashboard(dashboard_rows)
 
                 st.dataframe(
                     dashboard_df,
+                    column_config={
+                        column: st.column_config.DatetimeColumn(
+                            format="DD/MM/YYYY HH:mm:ss", help="Hora de Monterrey"
+                        )
+                        for column in FLEET_TIMES
+                    },
                     use_container_width=True,
                     height=500,
                     hide_index=True
